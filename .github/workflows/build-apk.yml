@@ -21,12 +21,16 @@ jobs:
           gradle-version: 8.7
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace > build.log 2>&1
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: Show compile errors
         if: failure()
+        shell: bash
         run: |
-          grep -E "^e: |What went wrong|Execution failed" -A4 build.log || tail -n 120 build.log
+          grep -E "^e: |What went wrong|Execution failed" -A6 build.log || tail -n 150 build.log
 
       - uses: actions/upload-artifact@v4
         with:
